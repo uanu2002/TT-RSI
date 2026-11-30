@@ -53,9 +53,27 @@ Test-time methods today mostly **vote**: sample independent answers, trust the m
 
 Average accuracy (%) over AIME25, AIME26, HMMT25, HMMT26 and BRUMO25. TT-RSI improves the base model by **+13.89%** on average, and beats the strongest self-consistency-based method by **+4.79%** at the same test-time budget.
 
-## Code
+## In-Context RSI
 
-Coming soon.
+```python
+import json
+
+from transformers import AutoTokenizer
+from tt_rsi import create_engine, in_context_rsi
+
+question = json.load(open("data/aime26.json"))[0]
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-4B")
+engine = create_engine("Qwen/Qwen3-4B")
+chain = in_context_rsi(engine, tokenizer, question)
+print(chain.answer)
+```
+
+## In-Weight RSI
+
+```bash
+torchrun --standalone --nproc_per_node=4 train.py --model Qwen/Qwen3-4B --dataset data/aime26.json --output checkpoints/qwen3-4b-aime26
+torchrun --standalone --nproc_per_node=4 train.py --model Qwen/Qwen3-4B --dataset data/hmmt26.json --output checkpoints/qwen3-4b-hmmt26
+```
 
 ## Citation
 
